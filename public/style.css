@@ -6,6 +6,8 @@ body{margin:0;background:var(--ink-900);color:var(--text);font-family:var(--font
 .instrument{max-width:1320px;margin:0 auto;padding:clamp(14px,2vw,24px);display:flex;flex-direction:column;gap:var(--space-4)}
 .instrument__top{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:stretch}
 .instrument__parameters{flex:2 1 360px;display:flex;justify-content:space-around;align-items:center;gap:var(--space-3);padding:6px 0}
+.instrument__utilities{display:flex;justify-content:flex-end;align-items:center;gap:var(--space-4);font-size:var(--label-xs)}
+.instrument__utilities:empty{display:none}
 .instrument__manuals{display:flex;flex-direction:column;gap:var(--space-4)}
 .instrument__legend{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;line-height:1.5}
 
