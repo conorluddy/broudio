@@ -2,6 +2,7 @@ import { parameters, patch, type Id } from './model.js'
 import { Pad, POLYPHONY, type Instrument } from './engine.js'
 import { Manuals } from './manuals.js'
 import { startMidi, type MidiConnection } from './midi.js'
+import { createCapture, type Capture } from './capture.js'
 import { createOutput, readStoredVolumePercent, storeVolumePercent, volumeDefinition, type Output } from './output.js'
 import type { Knob } from './ui/knob.js'
 import { createManualView, formatManualRange } from './ui/manual-view.js'
@@ -151,4 +152,46 @@ midiSwitch.addEventListener('click', () => {
   if (isMidiStarting) return
   if (midiConnection) stopMidi()
   else void startMidiInput()
+})
+
+// === CAPTURE ===
+
+const captureControl = document.createElement('div')
+captureControl.className = 'capture'
+captureControl.innerHTML = `<span class="led"></span><span>Record</span>
+  <button class="switch" aria-pressed="false" aria-label="Record"></button>
+  <span class="capture__elapsed">0:00</span>`
+document.querySelector('#utilities')!.append(captureControl)
+const captureLed = captureControl.querySelector<HTMLElement>('.led')!
+const captureSwitch = captureControl.querySelector<HTMLButtonElement>('.switch')!
+const captureElapsed = captureControl.querySelector<HTMLElement>('.capture__elapsed')!
+let capture: Capture | undefined
+let captureTimerId: number | undefined
+
+function drawCapture() {
+  const isRecording = capture?.state.phase === 'recording'
+  captureLed.dataset.state = isRecording ? 'active' : 'off'
+  captureSwitch.setAttribute('aria-pressed', String(isRecording))
+  const elapsedSeconds = Math.floor(capture?.elapsedSeconds ?? 0)
+  captureElapsed.textContent = `${Math.floor(elapsedSeconds / 60)}:${String(elapsedSeconds % 60).padStart(2, '0')}`
+  if (!isRecording) clearInterval(captureTimerId)
+}
+
+async function startCapture() {
+  ensureInstrument()
+  capture ??= createCapture(audioContext!, output!.postLimiter, drawCapture)
+  try {
+    await capture.start(patch.name)
+  } catch {
+    // capture.start has already logged the structured error.
+    statusOutput.textContent = 'Recording unavailable.'
+    return
+  }
+  captureTimerId = window.setInterval(drawCapture, 1000)
+  drawCapture()
+}
+
+captureSwitch.addEventListener('click', () => {
+  if (capture?.state.phase === 'recording') return capture.stop()
+  void startCapture()
 })
