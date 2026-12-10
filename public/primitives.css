@@ -1,0 +1,55 @@
+/* Broudio primitives — every look comes from tokens.css.
+   Static primitives are classes; Knob, Selector and Keybed are custom elements in src/ui/. */
+*{box-sizing:border-box}
+:is(bro-knob,bro-selector,.switch,.push):focus-visible{outline:0;box-shadow:0 0 0 1px rgba(242,246,247,.35)}
+
+/* === CONTAINERS === */
+.device{border-radius:var(--radius-device);background-image:var(--mat-panel);border:1px solid rgba(242,246,247,.08);box-shadow:var(--inset-hairline),var(--drop-device)}
+.well{border-radius:var(--radius-well);background-image:var(--mat-recessed);box-shadow:var(--inset-well)}
+
+/* === INDICATORS === */
+.label{font:400 var(--label-s)/1 var(--font-label);letter-spacing:var(--label-tracking);text-transform:uppercase;color:var(--text-muted)}
+.readout{font:900 var(--readout-s)/1 var(--font-readout)}
+.led{display:block;width:6px;height:6px;border-radius:var(--radius-round);background:var(--led-off)}
+.led[data-state=voice]{background:var(--ice)}
+.led[data-state=active]{background:var(--active);box-shadow:var(--glow-signal)}
+
+/* === KNOB === driven by --turn, --mod-from and --mod-span */
+bro-knob{position:relative;display:block;flex:none;width:var(--knob);height:var(--knob);border-radius:var(--radius-round);touch-action:none;cursor:ns-resize;--turn:0deg;--mod-from:0deg;--mod-span:0deg}
+.knob__mod,.knob__ring,.knob__cap{position:absolute;border-radius:var(--radius-round)}
+.knob__mod{inset:0;background:conic-gradient(from calc(225deg + var(--mod-from)),var(--mod) 0 var(--mod-span),transparent var(--mod-span));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px))}
+.knob__ring{inset:6px;background:conic-gradient(from 225deg,var(--value) 0 var(--turn),rgba(242,246,247,.12) var(--turn) 270deg,transparent 270deg);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+.knob__cap{inset:17px;background-image:var(--mat-cap);box-shadow:0 8px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(242,246,247,.16);transform:rotate(calc(var(--turn) - 135deg))}
+.knob__cap::after{content:'';position:absolute;top:6px;left:50%;margin-left:-1px;width:2px;height:13px;background:var(--ice)}
+
+/* === SELECTOR === driven by --turn and --ticks */
+bro-selector{position:relative;display:block;flex:none;width:var(--selector);height:var(--selector);border-radius:var(--radius-round);touch-action:none;cursor:ew-resize;--turn:0deg;--ticks:none}
+.selector__ticks,.selector__seat,.selector__hub{position:absolute;border-radius:var(--radius-round)}
+.selector__ticks{inset:0;background:var(--ticks);mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 6px))}
+.selector__seat{inset:16px;background-image:var(--noise-light),linear-gradient(180deg,#010a11,#07202e);box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 1px 0 rgba(242,246,247,.08)}
+.selector__hub{inset:22px;background-image:var(--mat-cap);box-shadow:var(--drop-cap)}
+.selector__lever{position:absolute;left:50%;top:6px;width:18px;height:60px;margin-left:-9px;border-radius:9px 9px 6px 6px;transform-origin:50% 40px;transform:rotate(var(--turn));transition:transform var(--dur-detent) var(--ease-detent);background-image:var(--noise-light),linear-gradient(90deg,#27506a 0%,#12344a 35%,#07202e 100%);box-shadow:0 8px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(242,246,247,.22)}
+.selector__lever::after{content:'';position:absolute;top:6px;left:50%;margin-left:-1.5px;width:3px;height:16px;border-radius:2px;background:var(--signal);box-shadow:0 0 6px rgba(34,108,224,.7)}
+
+/* === SWITCH === <button class="switch" aria-pressed> */
+.switch{display:block;flex:none;width:var(--switch-w);height:var(--switch-h);padding:4px;border:0;border-radius:var(--radius-control);background:linear-gradient(180deg,#010a11,#03141f);box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(242,246,247,.08);cursor:pointer}
+.switch::before{content:'';display:block;width:36px;height:36px;border-radius:6px;transition:transform var(--dur-detent) var(--ease-detent);background:repeating-linear-gradient(90deg,rgba(242,246,247,.35) 0 1px,transparent 1px 4px) center/11px 12px no-repeat,var(--noise-light),linear-gradient(180deg,#27506a,#0b2a3c);box-shadow:0 3px 6px rgba(0,0,0,.6),inset 0 1px 0 rgba(242,246,247,.22)}
+.switch[aria-pressed=true]::before{transform:translateX(32px)}
+
+/* === PUSH === <button class="push"> */
+.push{display:block;flex:none;width:var(--push);height:var(--push);padding:5px;border:0;border-radius:var(--radius-round);background:linear-gradient(180deg,#010a11,#07202e);box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(242,246,247,.08);cursor:pointer}
+.push::before{content:'';display:block;width:100%;height:100%;border-radius:var(--radius-round);background-image:var(--noise-light),radial-gradient(circle at 50% 28%,#27506a,#0b2a3c 75%);box-shadow:0 4px 8px rgba(0,0,0,.6),inset 0 1px 0 rgba(242,246,247,.25),inset 0 -3px 5px rgba(0,0,0,.25)}
+.push:active::before{transform:var(--press-shift);box-shadow:0 1px 2px rgba(0,0,0,.6),inset 0 2px 4px rgba(0,0,0,.35)}
+
+/* === KEYS === */
+bro-keybed{position:relative;display:flex;gap:3px;height:var(--key-h-2);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:pointer}
+.key{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:6px;font:500 var(--label-xs)/1 var(--font-label)}
+.key>*{pointer-events:none}
+.key__tick{display:block;width:14px;height:3px}
+.key.is-down .key__tick{background:var(--active)}
+.key--white{flex:1 1 0;min-width:0;padding-bottom:10px;border-radius:var(--radius-key) var(--radius-key) 6px 6px;background-image:var(--mat-keycap);box-shadow:inset 0 -6px 0 rgba(3,25,38,.1);color:var(--text-on-light);letter-spacing:.08em}
+.key--white.is-down{background-image:var(--mat-keycap-down);box-shadow:inset 0 4px 8px rgba(3,25,38,.25)}
+.key--white .key__hint{opacity:.55}
+.key--black{position:absolute;top:0;width:4%;height:60%;padding-bottom:9px;transform:translateX(-50%);border-radius:0 0 5px 5px;background-image:var(--noise-light),linear-gradient(180deg,#031926,#0a2636);box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 -5px 0 rgba(242,246,247,.07);color:var(--text-muted);font-weight:400}
+.key--black.is-down{background-image:var(--noise-light),linear-gradient(180deg,#020f18,#06202e);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.key--black .key__tick{width:10px}

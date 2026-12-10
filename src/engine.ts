@@ -6,6 +6,7 @@ export interface Instrument {
   releaseAll(): void
   setParameter(id: Id, value: number): void
 }
+export const POLYPHONY = 8
 export class Pad implements Instrument {
   private voices = new Map<number, (fade: number) => void>()
   private filter: BiquadFilterNode
@@ -39,7 +40,7 @@ export class Pad implements Instrument {
   }
   noteOn(note: number) {
     if (this.voices.has(note)) return
-    if (this.voices.size >= 8) this.stop(this.voices.keys().next().value!, 0.015)
+    if (this.voices.size >= POLYPHONY) this.stop(this.voices.keys().next().value!, 0.015)
     const ctx = this.ctx, now = ctx.currentTime
     const amp = ctx.createGain()
     amp.gain.setValueAtTime(0, now)
