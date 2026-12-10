@@ -53,6 +53,8 @@ Start with one playable screen and a small set of typography, spacing and colour
 
 Watch what users actually reach for while a chord is latched. Use that to settle which controls are prominent, which belong together, and which details can sit behind a panel. Formalise the controls and modulation display once they work on two different patches. Use parameter definitions to share behaviour across knobs, sliders and future MIDI mappings while retaining control over each panel's layout.
 
+The display shows a live trace of the output signal, so the player can see the sound move.
+
 ## Success criteria
 
 1. **Audio prototype.** One expressive pad, playable in Chrome with an on-screen keyboard and latch. Verify that long notes evolve, adjustments sound smooth and all notes release correctly.
