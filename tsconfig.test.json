@@ -1,0 +1,1 @@
+{"extends":"./tsconfig.json","compilerOptions":{"outDir":"dist-test","types":["node"],"moduleResolution":"bundler","skipLibCheck":true},"exclude":[]}

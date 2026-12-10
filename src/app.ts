@@ -1,6 +1,7 @@
 import { parameters, patch, type Id } from './model.js'
 import { Pad, POLYPHONY, type Instrument } from './engine.js'
 import { Manuals } from './manuals.js'
+import { createOutput, readStoredVolumePercent, storeVolumePercent, volumeDefinition, type Output } from './output.js'
 import type { Knob } from './ui/knob.js'
 import { createManualView, formatManualRange } from './ui/manual-view.js'
 import { createParameterControl } from './ui/parameter-control.js'
@@ -16,10 +17,13 @@ const TONE_MODULATION_MAX_SPAN = 60 / 270
 // === AUDIO ===
 
 let audioContext: AudioContext | undefined
+let output: Output | undefined
 let instrument: Instrument | undefined
+let volumePercent = readStoredVolumePercent()
 function ensureInstrument(): Instrument {
   audioContext ??= new AudioContext()
-  instrument ??= new Pad(audioContext)
+  output ??= createOutput(audioContext, volumePercent)
+  instrument ??= new Pad(audioContext, output.input)
   if (audioContext.state !== 'running') void audioContext.resume().catch(reportAudioError)
   return instrument
 }
@@ -57,7 +61,7 @@ function draw() {
 const knobs = {} as Record<Id, Knob>
 function drawToneModulation() { knobs.tone.modulationSpan = (patch.values.movement / 100) * TONE_MODULATION_MAX_SPAN }
 for (const id of Object.keys(parameters) as Id[]) {
-  const control = createParameterControl(id, value => {
+  const control = createParameterControl(parameters[id], patch.values[id], value => {
     patch.values[id] = value
     instrument?.setParameter(id, value)
     drawToneModulation()
@@ -66,6 +70,11 @@ for (const id of Object.keys(parameters) as Id[]) {
   document.querySelector('#parameters')!.append(control.element)
 }
 drawToneModulation()
+document.querySelector('#parameters')!.append(createParameterControl(volumeDefinition, volumePercent, value => {
+  volumePercent = value
+  output?.setVolume(value)
+  storeVolumePercent(value)
+}).element)
 
 // === MANUALS ===
 

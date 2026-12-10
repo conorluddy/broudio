@@ -12,7 +12,7 @@ export class Pad implements Instrument {
   private filter: BiquadFilterNode
   private motion: GainNode
   private wet: GainNode
-  constructor(private ctx: AudioContext) {
+  constructor(private ctx: BaseAudioContext, destination: AudioNode) {
     this.filter = ctx.createBiquadFilter()
     this.filter.Q.value = 1.4
     this.motion = ctx.createGain()
@@ -28,8 +28,8 @@ export class Pad implements Instrument {
     }
     reverb.buffer = impulse
     this.wet = ctx.createGain()
-    this.filter.connect(reverb).connect(this.wet).connect(ctx.destination)
-    this.filter.connect(ctx.destination)
+    this.filter.connect(reverb).connect(this.wet).connect(destination)
+    this.filter.connect(destination)
     for (const id of Object.keys(patch.values) as Id[]) this.setParameter(id, patch.values[id])
   }
   setParameter(id: Id, value: number) {

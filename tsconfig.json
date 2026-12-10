@@ -1,1 +1,1 @@
-{"compilerOptions":{"target":"ES2022","module":"ES2022","types":[],"strict":true,"noEmitOnError":true,"rootDir":"src","outDir":"dist"},"include":["src"]}
+{"compilerOptions":{"target":"ES2022","module":"ES2022","types":[],"strict":true,"noEmitOnError":true,"rootDir":"src","outDir":"dist"},"include":["src"],"exclude":["src/**/*.test.ts"]}
