@@ -13,14 +13,14 @@ interface KnobDrag {
 
 /**
  * <bro-knob> — continuous value with a value ring and an optional modulation arc.
- * Configure `min`, `max`, `step`, `defaultValue`, `unit` and `label`, then listen for `input`.
+ * Configure `min`, `max`, `step`, `defaultValue`, `formatValue` and `label`, then listen for `input`.
  */
 export class Knob extends HTMLElement {
   min = 0
   max = 100
   step = 0.5
   defaultValue = 0
-  unit = ''
+  formatValue: (value: number) => string = value => String(Math.round(value))
   label = ''
   private currentValue = 0
   private modulationFraction = 0
@@ -33,7 +33,7 @@ export class Knob extends HTMLElement {
     this.draw()
   }
 
-  get valueText() { return Math.round(this.currentValue) + this.unit }
+  get valueText() { return this.formatValue(this.currentValue) }
 
   /** Modulation range shown around the value, as a fraction of the full sweep (0–1). */
   set modulationSpan(fraction: number) {

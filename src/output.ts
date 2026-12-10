@@ -1,4 +1,4 @@
-import type { ParameterDefinition } from './model.js'
+import { formatPercent, type ParameterDefinition } from './model.js'
 
 export interface Output {
   /** Instruments connect here. */
@@ -9,7 +9,7 @@ export interface Output {
 }
 
 /** Volume is a device setting, not part of a patch. */
-export const volumeDefinition: ParameterDefinition = { label: 'Volume', initial: 80, min: 0, max: 100, unit: '%' }
+export const volumeDefinition: ParameterDefinition = { label: 'Volume', initial: 80, min: 0, max: 100, scale: position => position, format: formatPercent }
 
 // === PUBLIC API ===
 
