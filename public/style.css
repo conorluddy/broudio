@@ -1,1 +1,29 @@
-:root{color-scheme:dark;--line:#474c45;--mint:#b6ed94;--panel:#242922;font:16px Inter,system-ui,sans-serif;background:#141813;color:#eff3ea}*{box-sizing:border-box}body{margin:0}main{max-width:980px;margin:auto;padding:32px 5vw}header,.toolbar,footer{display:flex;align-items:center;gap:12px}header{justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:20px}header strong{font-size:23px}header span,p,footer{color:#bdc6b8}.patch{position:relative;overflow:hidden;padding:44px 0}.patch>div:first-child{position:relative;z-index:1}.art{position:absolute;right:-4%;top:12%;width:43%;height:80%;background:repeating-radial-gradient(ellipse at 98% 110%,transparent 0 7px,#82ad71 8px 9px,transparent 10px 13px);mask-image:linear-gradient(90deg,transparent,#000)}small,output{letter-spacing:.1em;color:var(--mint)}h1{font:normal clamp(48px,8vw,82px)/1 Georgia,serif;margin:12px 0}#controls{display:grid;grid-template-columns:repeat(3,1fr);background:var(--panel);border:1px solid var(--line);border-radius:12px}pad-parameter{padding:22px;display:grid;gap:18px}pad-parameter+pad-parameter{border-left:1px solid var(--line)}label{display:flex;justify-content:space-between}input{width:100%;accent-color:var(--mint)}button{cursor:pointer;font:inherit;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:8px 14px}button[aria-pressed=true]{background:var(--mint);color:#172116}.toolbar{margin:32px 0 16px}.toolbar h2{margin:0 auto 0 0;font-size:19px}#keys{position:relative;display:flex;height:158px;touch-action:none}.key{flex:1;background:#e4e6d9;color:#30382c;border:2px solid #141813;display:flex;align-items:flex-end;justify-content:center;padding:8px 0}.black{position:absolute;top:0;width:8%;height:62%;background:#343932;color:white;transform:translateX(-50%)}.key.active{background:var(--mint);color:#152210}footer{margin-top:16px;justify-content:space-between;font-size:13px}#status{white-space:nowrap}@media(max-width:600px){pad-parameter{padding:12px}label,footer{flex-wrap:wrap}.art{opacity:.4}main{padding:18px 4vw}}
+/* Instrument screen layout — composes primitives.css; no new looks defined here. */
+:root{color-scheme:dark}
+body{margin:0;background:var(--ink-900);color:var(--text);font-family:var(--font-text);-webkit-font-smoothing:antialiased}
+.stage{min-height:100vh;padding:28px clamp(16px,3vw,44px) 96px;background-image:var(--noise-light),linear-gradient(180deg,#051d2b,#020f18)}
+
+.instrument{max-width:1320px;margin:0 auto;padding:clamp(14px,2vw,24px);display:flex;flex-direction:column;gap:var(--space-4)}
+.instrument__top{display:flex;flex-wrap:wrap;gap:var(--space-4);align-items:stretch}
+.instrument__parameters{flex:2 1 360px;display:flex;justify-content:space-around;align-items:center;gap:var(--space-3);padding:6px 0}
+.instrument__manuals{display:flex;flex-direction:column;gap:var(--space-4)}
+.instrument__legend{display:flex;justify-content:space-between;gap:var(--space-3);flex-wrap:wrap;line-height:1.5}
+
+/* === DISPLAY === Well + Readout + Labels + LEDs */
+.display{flex:1 1 300px;min-width:0;padding:16px 18px;display:flex;flex-direction:column;justify-content:space-between;gap:18px}
+.display__row{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3)}
+.display__name{margin:0;font:900 clamp(28px,3.4vw,44px)/1 var(--font-readout);letter-spacing:.04em;text-transform:uppercase}
+.display__leds{display:flex;gap:5px}
+
+/* === PARAMETER CONTROL === Knob + Label + Readout */
+.parameter-control{display:flex;flex-direction:column;align-items:center;gap:10px}
+
+/* === MANUAL === ManualStrip + Well + Keys */
+.manual{display:flex;gap:var(--space-3);align-items:stretch}
+.manual__bed{flex:1;min-width:0;padding:10px 10px 12px}
+.manual-strip{flex:none;width:clamp(172px,16vw,204px);display:flex;flex-direction:column;justify-content:center;gap:10px;font-size:var(--label-xs)}
+.manual-strip__heading{display:flex;justify-content:space-between;gap:var(--space-2);padding:0 2px;font-size:var(--label-s)}
+.manual-strip__range{color:var(--text)}
+.manual-strip__controls{display:flex;align-items:center;justify-content:space-between;gap:var(--space-2)}
+.manual-strip__stack{display:flex;flex-direction:column;align-items:center;gap:5px}
+.manual-strip__latch{display:flex;align-items:center;gap:6px}

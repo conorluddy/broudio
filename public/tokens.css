@@ -1,0 +1,97 @@
+/* Broudio foundation tokens 0.1 — generated from Broudio Foundation.dc.html */
+@import url('https://fonts.googleapis.com/css2?family=Doto:wght@700;900&family=Hanken+Grotesk:wght@400;500;600&family=Martian+Mono:wght@300;400;500&display=swap');
+:root {
+  --noise-light: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 .09 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --noise-dark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .01 0 0 0 0 .1 0 0 0 0 .15 .13 0 0 0 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  /* Colour · base */
+  --ink: #031926;
+  --ice: #f2f6f7;
+  --silver: #c2c1c2;
+  --umber: #6c534e;
+  --signal: #226ce0;
+
+  /* Colour · derived */
+  --ink-950: #010a11;
+  --ink-900: #020f18;
+  --ink-800: #031926;
+  --ink-700: #0a2636;
+  --ink-600: #14344a;
+  --line: rgba(194,193,194,.16);
+  --led-off: rgba(242,246,247,.18);
+
+  /* Colour · semantic */
+  --text: var(--ice);
+  --text-muted: var(--silver);
+  --text-on-light: var(--ink);
+  --value: var(--signal);
+  --active: var(--signal);
+  --mod: var(--silver);
+
+  /* Material */
+  --mat-recessed: var(--noise-light),linear-gradient(180deg,#010a11,#03141f);
+  --mat-panel: var(--noise-light),linear-gradient(180deg,#0c2939,#061d2b);
+  --mat-raised: var(--noise-light),linear-gradient(180deg,#14344a,#0a2636);
+  --mat-cap: var(--noise-light),linear-gradient(160deg,#1b3d52,#07202e);
+  --mat-keycap: var(--noise-dark),linear-gradient(180deg,#e9eef0,#f2f6f7 55%,#dfe4e6);
+  --mat-keycap-down: var(--noise-dark),linear-gradient(180deg,#bfc2c5,#c2c1c2 70%,#b2b4b7);
+  --mat-signal: var(--noise-light),linear-gradient(180deg,#2a73e6,#1f65d4);
+
+  /* Pattern */
+  --pat-dot-grid: radial-gradient(rgba(242,246,247,.5) 1px,transparent 1.2px) 0 0/10px 10px;
+  --pat-hatch: repeating-linear-gradient(135deg,rgba(242,246,247,.3) 0 1px,transparent 1px 8px);
+
+  /* Type */
+  --font-readout: 'Doto',monospace;
+  --font-label: 'Martian Mono',monospace;
+  --font-text: 'Hanken Grotesk',Helvetica,sans-serif;
+  --label-xs: 9px;
+  --label-s: 10px;
+  --label-m: 11px;
+  --label-l: 13px;
+  --label-tracking: .14em;
+  --text-s: 13px;
+  --text-m: 15px;
+  --text-l: 22px;
+  --text-xl: 40px;
+  --readout-s: 20px;
+  --readout-m: 46px;
+  --readout-l: 64px;
+
+  /* Space */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 20px;
+  --space-5: 32px;
+  --space-6: 64px;
+
+  /* Radius */
+  --radius-key: 2px;
+  --radius-control: 8px;
+  --radius-well: 12px;
+  --radius-device: 20px;
+  --radius-round: 50%;
+
+  /* Elevation */
+  --inset-well: inset 0 2px 6px rgba(0,0,0,.6),inset 0 0 0 1px rgba(242,246,247,.05);
+  --inset-hairline: inset 0 1px 0 rgba(242,246,247,.08);
+  --drop-cap: 0 6px 12px rgba(0,0,0,.55),inset 0 1px 0 rgba(242,246,247,.16);
+  --drop-device: 0 40px 70px -40px rgba(0,0,0,.7);
+  --glow-signal: 0 0 8px #226ce0;
+
+  /* Size */
+  --target-min: 44px;
+  --knob: 96px;
+  --selector: 92px;
+  --push: 56px;
+  --switch-w: 76px;
+  --switch-h: 44px;
+  --key-h-1: clamp(190px,23vw,290px);
+  --key-h-2: clamp(140px,14vw,188px);
+
+  /* Motion */
+  --ease-detent: cubic-bezier(.3,1.4,.5,1);
+  --dur-detent: 130ms;
+  --press-shift: translateY(1px) scale(.96);
+}
