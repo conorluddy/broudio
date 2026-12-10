@@ -1,12 +1,12 @@
 import { encodeWav } from './wav.js'
 
-export type CaptureState = { phase: 'idle' } | { phase: 'recording', patchName: string, startedAt: Date }
+export type CaptureState = { phase: 'idle' } | { phase: 'recording', startedAt: Date }
 
 export interface Capture {
   readonly state: CaptureState
   readonly elapsedSeconds: number
   /** Rejects, after logging, when the recorder worklet cannot load. */
-  start(patchName: string): Promise<void>
+  start(): Promise<void>
   /** Encodes and downloads the take. Safe to call when idle. */
   stop(): void
 }
@@ -16,8 +16,8 @@ export const MAX_CAPTURE_SECONDS = 10 * 60
 
 // === PUBLIC API ===
 
-/** Records `tap` live; `onStop` fires after every stop, including the one at the cap. */
-export function createCapture(context: AudioContext, tap: AudioNode, onStop: () => void): Capture {
+/** Records `tap` live, naming the file from `readPatchName()` at stop time; `onStop` fires after every stop, including the one at the cap. */
+export function createCapture(context: AudioContext, tap: AudioNode, readPatchName: () => string, onStop: () => void): Capture {
   let state: CaptureState = { phase: 'idle' }
   let recorderNode: AudioWorkletNode | undefined
   let leftBlocks: Float32Array[] = []
@@ -27,22 +27,22 @@ export function createCapture(context: AudioContext, tap: AudioNode, onStop: () 
 
   function stop() {
     if (state.phase !== 'recording') return
-    const { patchName, startedAt } = state
+    const { startedAt } = state
     state = { phase: 'idle' }
     tap.disconnect(recorderNode!)
     recorderNode!.port.onmessage = null
     const channels = [joinBlocks(leftBlocks, recordedFrameCount), joinBlocks(rightBlocks, recordedFrameCount)]
     leftBlocks = []
     rightBlocks = []
-    downloadWav(encodeWav(channels, context.sampleRate), formatFileName(patchName, startedAt))
+    downloadWav(encodeWav(channels, context.sampleRate), formatFileName(readPatchName(), startedAt))
     onStop()
   }
 
-  async function start(patchName: string) {
+  async function start() {
     if (state.phase === 'recording') return
     recorderNode ??= await loadRecorder(context)
     recordedFrameCount = 0
-    state = { phase: 'recording', patchName, startedAt: new Date() }
+    state = { phase: 'recording', startedAt: new Date() }
     recorderNode.port.onmessage = (event: MessageEvent<[Float32Array, Float32Array]>) => {
       const [left, right] = event.data
       leftBlocks.push(left)

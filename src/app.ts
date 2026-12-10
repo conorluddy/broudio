@@ -1,13 +1,14 @@
-import { parameters, patch, type Id } from './model.js'
+import { parameters, type Id } from './model.js'
 import { Pad, POLYPHONY, type Instrument } from './engine.js'
 import { Manuals } from './manuals.js'
 import { startMidi, type MidiConnection } from './midi.js'
 import { createCapture, type Capture } from './capture.js'
 import { createOutput, readStoredVolumePercent, storeVolumePercent, volumeDefinition, type Output } from './output.js'
-import type { Knob } from './ui/knob.js'
 import { createManualView, formatManualRange } from './ui/manual-view.js'
 import { createScope, type Scope } from './ui/scope.js'
-import { createParameterControl } from './ui/parameter-control.js'
+import { createParameterControl, type ParameterControl } from './ui/parameter-control.js'
+import { createPatchControls } from './ui/patch-controls.js'
+import { builtInPatches, createDefaultLibrary, haveSameValues, listPatches, nameCopy, parseLibrary, serialiseLibrary, type PatchLibrary } from './patches.js'
 
 const MANUAL_LABELS = ['Lower', 'Upper']
 const START_OCTAVES = [2, 4]
@@ -16,6 +17,7 @@ const TYPING_CODES = ['KeyZ','KeyS','KeyX','KeyD','KeyC','KeyV','KeyG','KeyB','K
 const LOWER_TYPED_KEY_COUNT = 12
 // Full Movement sweeps Tone across 60° of the knob's 270° travel.
 const TONE_MODULATION_MAX_SPAN = 60 / 270
+const PATCHES_STORAGE_KEY = 'broudio.patches'
 
 // === AUDIO ===
 
@@ -26,7 +28,7 @@ let volumePercent = readStoredVolumePercent()
 function ensureInstrument(): Instrument {
   audioContext ??= new AudioContext()
   output ??= createOutput(audioContext, volumePercent)
-  instrument ??= new Pad(audioContext, output.input)
+  instrument ??= new Pad(audioContext, output.input, library.currentValues)
   if (audioContext.state !== 'running') void audioContext.resume().catch(reportAudioError)
   return instrument
 }
@@ -49,7 +51,6 @@ const voiceLeds = Array.from({ length: POLYPHONY }, () => {
   return led
 })
 document.querySelector('#voices')!.append(...voiceLeds)
-document.querySelector('#patch-name')!.textContent = patch.name
 
 function draw() {
   for (const view of manualViews) view.draw()
@@ -62,15 +63,18 @@ function draw() {
 
 // === PARAMETERS ===
 
-const knobs = {} as Record<Id, Knob>
-function drawToneModulation() { knobs.tone.modulationSpan = (patch.values.movement / 100) * TONE_MODULATION_MAX_SPAN }
+const library = readStoredLibrary()
+const parameterControls = {} as Record<Id, ParameterControl>
+function drawToneModulation() { parameterControls.tone.knob.modulationSpan = (library.currentValues.movement / 100) * TONE_MODULATION_MAX_SPAN }
 for (const id of Object.keys(parameters) as Id[]) {
-  const control = createParameterControl(parameters[id], patch.values[id], value => {
-    patch.values[id] = value
+  const control = createParameterControl(parameters[id], library.currentValues[id], value => {
+    library.currentValues[id] = value
     instrument?.setParameter(id, value)
     drawToneModulation()
+    drawPatch()
+    storeLibrary()
   })
-  knobs[id] = control.knob
+  parameterControls[id] = control
   document.querySelector('#parameters')!.append(control.element)
 }
 drawToneModulation()
@@ -79,6 +83,69 @@ document.querySelector('#parameters')!.append(createParameterControl(volumeDefin
   output?.setVolume(value)
   storeVolumePercent(value)
 }).element)
+
+// === PATCHES ===
+
+const patchNumberLabel = document.querySelector<HTMLElement>('#patch-number')!
+const patchControls = createPatchControls({
+  nameElement: document.querySelector<HTMLElement>('#patch-name')!,
+  onPrevious: () => loadPatch(library.currentIndex - 1),
+  onNext: () => loadPatch(library.currentIndex + 1),
+  onSave: savePatch,
+  onRename: renamePatch
+})
+document.querySelector('.display__name')!.after(patchControls.element)
+drawPatch()
+
+function currentPatch() { return listPatches(library)[library.currentIndex] }
+function isUserPatch() { return library.currentIndex >= builtInPatches.length }
+
+/** Switches patch, discarding unsaved edits of the one left; the index wraps. */
+function loadPatch(index: number) {
+  const patchCount = listPatches(library).length
+  library.currentIndex = (index + patchCount) % patchCount
+  library.currentValues = { ...currentPatch().values }
+  for (const id of Object.keys(parameters) as Id[]) {
+    parameterControls[id].setValue(library.currentValues[id])
+    instrument?.setParameter(id, library.currentValues[id])
+  }
+  drawToneModulation()
+  drawPatch()
+  storeLibrary()
+}
+function savePatch() {
+  const values = { ...library.currentValues }
+  if (isUserPatch()) {
+    library.userPatches[library.currentIndex - builtInPatches.length] = { ...currentPatch(), values }
+  } else {
+    const name = nameCopy(currentPatch().name, listPatches(library).map(patch => patch.name))
+    library.userPatches.push({ version: 1, engine: 'pad', name, values })
+    library.currentIndex = listPatches(library).length - 1
+  }
+  drawPatch()
+  storeLibrary()
+}
+function renamePatch(name: string) {
+  if (!isUserPatch()) return
+  library.userPatches[library.currentIndex - builtInPatches.length] = { ...currentPatch(), name }
+  drawPatch()
+  storeLibrary()
+}
+function drawPatch() {
+  const patch = currentPatch()
+  patchNumberLabel.textContent = `Patch ${String(library.currentIndex + 1).padStart(2, '0')} · Pad`
+  document.title = `Broudio · ${patch.name}`
+  patchControls.draw({ name: patch.name, isEdited: !haveSameValues(patch.values, library.currentValues), isRenamable: isUserPatch() })
+}
+function readStoredLibrary(): PatchLibrary {
+  const json = localStorage.getItem(PATCHES_STORAGE_KEY)
+  if (json === null) return createDefaultLibrary()
+  const result = parseLibrary(json)
+  if (result.ok) return result.value
+  console.error(JSON.stringify({ event: 'patches_unreadable', code: result.error.code, message: result.error.message }))
+  return createDefaultLibrary()
+}
+function storeLibrary() { localStorage.setItem(PATCHES_STORAGE_KEY, serialiseLibrary(library)) }
 
 // === MANUALS ===
 
@@ -94,7 +161,10 @@ draw()
 
 // === TYPING ===
 
+// Typing into an editable field (the patch name) must not play notes or release them.
+const isTypingInField = (event: KeyboardEvent) => event.target instanceof HTMLElement && event.target.isContentEditable
 window.addEventListener('keydown', event => {
+  if (isTypingInField(event)) return
   if (event.key === 'Escape') return manuals.releaseAll()
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   const typedIndex = TYPING_CODES.indexOf(event.code)
@@ -103,7 +173,7 @@ window.addEventListener('keydown', event => {
   const semitone = manualIndex === 0 ? typedIndex : typedIndex - LOWER_TYPED_KEY_COUNT
   press(event.code, manualIndex, manuals.baseNote(manualIndex) + semitone)
 })
-window.addEventListener('keyup', event => manuals.lift(event.code))
+window.addEventListener('keyup', event => { if (!isTypingInField(event)) manuals.lift(event.code) })
 window.addEventListener('blur', () => manuals.releaseAll())
 
 // === MIDI ===
@@ -181,9 +251,9 @@ function drawCapture() {
 
 async function startCapture() {
   ensureInstrument()
-  capture ??= createCapture(audioContext!, output!.postLimiter, drawCapture)
+  capture ??= createCapture(audioContext!, output!.postLimiter, () => currentPatch().name, drawCapture)
   try {
-    await capture.start(patch.name)
+    await capture.start()
   } catch {
     // capture.start has already logged the structured error.
     statusOutput.textContent = 'Recording unavailable.'

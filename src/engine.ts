@@ -1,4 +1,4 @@
-import { parameters, patch, type Id } from './model.js'
+import { parameters, type Id } from './model.js'
 
 export interface Instrument {
   noteOn(note: number): void
@@ -10,13 +10,15 @@ export const POLYPHONY = 8
 // Exponential approach reaches ~98% after 4 time constants, so "seconds" is the audible length of the fade.
 const TIME_CONSTANTS_PER_ENVELOPE = 4
 export class Pad implements Instrument {
-  private attackSeconds = parameters.attack.scale(patch.values.attack)
-  private releaseSeconds = parameters.release.scale(patch.values.release)
+  private attackSeconds: number
+  private releaseSeconds: number
   private voices = new Map<number, (fade: number) => void>()
   private filter: BiquadFilterNode
   private motion: GainNode
   private wet: GainNode
-  constructor(private ctx: BaseAudioContext, destination: AudioNode) {
+  constructor(private ctx: BaseAudioContext, destination: AudioNode, initialValues: Record<Id, number>) {
+    this.attackSeconds = parameters.attack.scale(initialValues.attack)
+    this.releaseSeconds = parameters.release.scale(initialValues.release)
     this.filter = ctx.createBiquadFilter()
     this.filter.Q.value = 1.4
     this.motion = ctx.createGain()
@@ -34,7 +36,7 @@ export class Pad implements Instrument {
     this.wet = ctx.createGain()
     this.filter.connect(reverb).connect(this.wet).connect(destination)
     this.filter.connect(destination)
-    for (const id of Object.keys(patch.values) as Id[]) this.setParameter(id, patch.values[id])
+    for (const id of Object.keys(initialValues) as Id[]) this.setParameter(id, initialValues[id])
   }
   setParameter(id: Id, value: number) {
     const now = this.ctx.currentTime
