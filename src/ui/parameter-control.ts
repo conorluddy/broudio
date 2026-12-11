@@ -12,7 +12,7 @@ export function createParameterControl(definition: ParameterDefinition, value: n
   knob.min = definition.min
   knob.max = definition.max
   knob.defaultValue = definition.initial
-  knob.unit = definition.unit
+  knob.formatValue = definition.format
   knob.label = definition.label
   knob.value = value
 
