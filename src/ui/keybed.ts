@@ -2,6 +2,8 @@ export interface NoteGesture {
   /** Identifies the pointer, so the same source can later lift the note. */
   source: string
   note: number
+  /** True when Shift was held, asking for the note to be pinned or unpinned. */
+  shouldTogglePin: boolean
 }
 export interface KeybedState {
   /** MIDI note of the lowest key; expected to be a C. */
@@ -9,6 +11,7 @@ export interface KeybedState {
   /** Typing hint per key, indexed by semitone above `baseNote`. */
   hints: readonly string[]
   activeNotes: ReadonlySet<number>
+  pinnedNotes: ReadonlySet<number>
 }
 export interface NoteBend {
   source: string
@@ -52,7 +55,7 @@ interface KeyParts {
  */
 export class Keybed extends HTMLElement {
   private keys: KeyParts[] = []
-  private state: KeybedState = { baseNote: 48, hints: [], activeNotes: new Set() }
+  private state: KeybedState = { baseNote: 48, hints: [], activeNotes: new Set(), pinnedNotes: new Set() }
   private pointerPresses = new Map<number, PointerPress>()
 
   get isBendEnabled() { return this.hasAttribute('data-bend') }
@@ -93,10 +96,11 @@ export class Keybed extends HTMLElement {
   }
 
   private draw() {
-    const { baseNote, hints, activeNotes } = this.state
+    const { baseNote, hints, activeNotes, pinnedNotes } = this.state
     for (const [offset, { key, name, hint }] of this.keys.entries()) {
       const note = baseNote + offset
       key.classList.toggle('is-down', activeNotes.has(note))
+      key.classList.toggle('is-pinned', pinnedNotes.has(note))
       hint.textContent = hints[offset] ?? ''
       if (name) name.textContent = note % 12 === 0 ? `C${note / 12 - 1}` : ''
     }
@@ -107,8 +111,9 @@ export class Keybed extends HTMLElement {
     return key && this.contains(key) ? key : null
   }
 
-  private emit(type: 'notepress' | 'notelift', pointerId: number, note: number) {
-    this.dispatchEvent(new CustomEvent<NoteGesture>(type, { detail: { source: `pointer${pointerId}`, note } }))
+  private emit(type: 'notepress' | 'notelift', event: PointerEvent, note: number) {
+    const detail = { source: `pointer${event.pointerId}`, note, shouldTogglePin: event.shiftKey }
+    this.dispatchEvent(new CustomEvent<NoteGesture>(type, { detail }))
   }
 
   private startPointer = (event: PointerEvent) => {
@@ -126,13 +131,13 @@ export class Keybed extends HTMLElement {
     const key = this.keyAtPoint(event.clientX, event.clientY)
     const nextNote = key ? this.state.baseNote + Number(key.dataset.offset) : null
     if (nextNote === press.note) return
-    if (press.note !== null) this.emit('notelift', event.pointerId, press.note)
+    if (press.note !== null) this.emit('notelift', event, press.note)
     press.note = nextNote
     if (!key || nextNote === null) return
     const keyBounds = key.getBoundingClientRect()
     press.keyCentreX = keyBounds.left + keyBounds.width / 2
     press.keyWidth = keyBounds.width
-    this.emit('notepress', event.pointerId, nextNote)
+    this.emit('notepress', event, nextNote)
     // A press that lands in an edge zone starts already bent.
     if (this.isBendEnabled) this.bend(event, press)
   }
@@ -149,7 +154,7 @@ export class Keybed extends HTMLElement {
   private endPointer = (event: PointerEvent) => {
     const press = this.pointerPresses.get(event.pointerId)
     this.pointerPresses.delete(event.pointerId)
-    if (press && press.note !== null) this.emit('notelift', event.pointerId, press.note)
+    if (press && press.note !== null) this.emit('notelift', event, press.note)
   }
 }
 customElements.define('bro-keybed', Keybed)
