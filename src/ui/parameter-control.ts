@@ -1,4 +1,4 @@
-import { parameters, patch, type Id } from '../model.js'
+import type { ParameterDefinition } from '../model.js'
 import { Knob } from './knob.js'
 
 export interface ParameterControl {
@@ -6,16 +6,15 @@ export interface ParameterControl {
   knob: Knob
 }
 
-/** Knob + Label + Readout for one parameter; range, default and unit come from its definition. */
-export function createParameterControl(id: Id, onInput: (value: number) => void): ParameterControl {
-  const definition = parameters[id]
+/** Knob + Label + Readout; range, default and unit come from the definition. */
+export function createParameterControl(definition: ParameterDefinition, value: number, onInput: (value: number) => void): ParameterControl {
   const knob = new Knob()
   knob.min = definition.min
   knob.max = definition.max
   knob.defaultValue = definition.initial
   knob.unit = definition.unit
   knob.label = definition.label
-  knob.value = patch.values[id]
+  knob.value = value
 
   const label = document.createElement('div')
   label.className = 'label'
