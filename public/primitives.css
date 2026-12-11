@@ -47,6 +47,7 @@ bro-keybed{position:relative;display:flex;gap:3px;height:var(--key-h-2);touch-ac
 .key>*{pointer-events:none}
 .key__tick{display:block;width:14px;height:3px}
 .key.is-down .key__tick{background:var(--active)}
+.key.is-pinned .key__tick{height:7px;border-radius:2px;background:var(--active);box-shadow:var(--glow-signal)}
 .key--white{flex:1 1 0;min-width:0;padding-bottom:10px;border-radius:var(--radius-key) var(--radius-key) 6px 6px;background-image:var(--mat-keycap);box-shadow:inset 0 -6px 0 rgba(3,25,38,.1);color:var(--text-on-light);letter-spacing:.08em}
 .key--white.is-down{background-image:var(--mat-keycap-down);box-shadow:inset 0 4px 8px rgba(3,25,38,.25)}
 .key--white .key__hint{opacity:.55}

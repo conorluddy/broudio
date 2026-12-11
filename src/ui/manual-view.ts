@@ -8,7 +8,7 @@ export interface ManualViewOptions {
   manuals: Manuals
   /** Typing hint per key, indexed by semitone above the manual's lowest key. */
   hints: readonly string[]
-  press(source: string, manualIndex: number, note: number): void
+  press(source: string, manualIndex: number, note: number, shouldTogglePin: boolean): void
 }
 export interface ManualView {
   element: HTMLElement
@@ -49,7 +49,7 @@ export function createManualView({ label, manualIndex, manuals, hints, press }: 
   const keybed = new Keybed()
   keybed.setAttribute('role', 'group')
   keybed.setAttribute('aria-label', `${label} keys`)
-  keybed.addEventListener('notepress', event => press(event.detail.source, manualIndex, event.detail.note))
+  keybed.addEventListener('notepress', event => press(event.detail.source, manualIndex, event.detail.note, event.detail.shouldTogglePin))
   keybed.addEventListener('notelift', event => manuals.lift(event.detail.source))
   keybed.addEventListener('notebend', event => manuals.bend(event.detail.source, event.detail.bendCents))
   element.querySelector('[data-slot=keybed]')!.replaceWith(keybed)
@@ -61,12 +61,12 @@ export function createManualView({ label, manualIndex, manuals, hints, press }: 
   element.querySelector<HTMLButtonElement>('.push')!.addEventListener('click', () => manuals.releaseManual(manualIndex))
 
   const draw = () => {
-    const { octave, isLatched, activeNotes } = manuals.states[manualIndex]
+    const { octave, isLatched, activeNotes, pinnedNotes } = manuals.states[manualIndex]
     selector.value = octave
     range.textContent = formatManualRange(octave)
     latchLed.dataset.state = isLatched ? 'active' : 'off'
     latchSwitch.setAttribute('aria-pressed', String(isLatched))
-    keybed.update({ baseNote: manuals.baseNote(manualIndex), hints, activeNotes })
+    keybed.update({ baseNote: manuals.baseNote(manualIndex), hints, activeNotes, pinnedNotes })
   }
   draw()
   return { element, keybed, draw }

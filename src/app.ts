@@ -41,8 +41,8 @@ function reportAudioError(error: unknown) {
   manuals.releaseAll()
   statusOutput.textContent = 'Audio unavailable. Try playing again.'
 }
-function press(source: string, manualIndex: number, note: number) {
-  try { manuals.press(source, manualIndex, note) } catch (error) { reportAudioError(error) }
+function press(source: string, manualIndex: number, note: number, shouldTogglePin = false) {
+  try { manuals.press(source, manualIndex, note, shouldTogglePin) } catch (error) { reportAudioError(error) }
 }
 
 // === DISPLAY ===
@@ -170,14 +170,24 @@ const isTypingInField = (event: KeyboardEvent) => event.target instanceof HTMLEl
 window.addEventListener('keydown', event => {
   if (isTypingInField(event)) return
   if (event.key === 'Escape') return manuals.releaseAll()
+  if (event.code === 'Space') {
+    // Stops the page scrolling; the keyup guard below stops a focused switch or button from being clicked.
+    event.preventDefault()
+    if (!event.repeat) manuals.togglePinsForHeldNotes()
+    return
+  }
   if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
   const typedIndex = TYPING_CODES.indexOf(event.code)
   if (typedIndex < 0) return
   const manualIndex = typedIndex < LOWER_TYPED_KEY_COUNT ? 0 : 1
   const semitone = manualIndex === 0 ? typedIndex : typedIndex - LOWER_TYPED_KEY_COUNT
-  press(event.code, manualIndex, manuals.baseNote(manualIndex) + semitone)
+  press(event.code, manualIndex, manuals.baseNote(manualIndex) + semitone, event.shiftKey)
 })
-window.addEventListener('keyup', event => { if (!isTypingInField(event)) manuals.lift(event.code) })
+window.addEventListener('keyup', event => {
+  if (isTypingInField(event)) return
+  if (event.code === 'Space') event.preventDefault()
+  manuals.lift(event.code)
+})
 window.addEventListener('blur', () => manuals.releaseAll())
 
 // === BEND ===
