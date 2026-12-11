@@ -27,6 +27,7 @@
   --value: var(--signal);
   --active: var(--signal);
   --mod: var(--silver);
+  --bend-zone: rgba(34,108,224,.22);
 
   /* Material */
   --mat-recessed: var(--noise-light),linear-gradient(180deg,#010a11,#03141f);

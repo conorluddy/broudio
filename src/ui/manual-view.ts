@@ -12,6 +12,7 @@ export interface ManualViewOptions {
 }
 export interface ManualView {
   element: HTMLElement
+  keybed: Keybed
   draw(): void
 }
 
@@ -50,6 +51,7 @@ export function createManualView({ label, manualIndex, manuals, hints, press }: 
   keybed.setAttribute('aria-label', `${label} keys`)
   keybed.addEventListener('notepress', event => press(event.detail.source, manualIndex, event.detail.note))
   keybed.addEventListener('notelift', event => manuals.lift(event.detail.source))
+  keybed.addEventListener('notebend', event => manuals.bend(event.detail.source, event.detail.bendCents))
   element.querySelector('[data-slot=keybed]')!.replaceWith(keybed)
 
   const range = element.querySelector<HTMLElement>('.manual-strip__range')!
@@ -67,5 +69,5 @@ export function createManualView({ label, manualIndex, manuals, hints, press }: 
     keybed.update({ baseNote: manuals.baseNote(manualIndex), hints, activeNotes })
   }
   draw()
-  return { element, draw }
+  return { element, keybed, draw }
 }

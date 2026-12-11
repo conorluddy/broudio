@@ -4,6 +4,8 @@ export interface Instrument {
   noteOn(note: number): void
   noteOff(note: number): void
   releaseAll(): void
+  /** Shifts one sounding note's pitch; 0 returns it to pitch. */
+  bendNote(note: number, bendCents: number): void
   setParameter(id: Id, value: number): void
 }
 export const POLYPHONY = 8
@@ -13,6 +15,8 @@ const SMOOTHING_SECONDS = 0.04
 interface Voice {
   sawtooth: OscillatorNode
   triangle: OscillatorNode
+  sub: OscillatorNode
+  bendCents: number
   sawtoothLevel: GainNode
   triangleLevel: GainNode
   subLevel: GainNode
@@ -84,7 +88,7 @@ export class Pad implements Instrument {
     const sub = startOscillator('sine', frequencyHz / 2)
     const oscillators = [sawtooth.oscillator, triangle.oscillator, sub.oscillator]
     const voice: Voice = {
-      sawtooth: sawtooth.oscillator, triangle: triangle.oscillator,
+      sawtooth: sawtooth.oscillator, triangle: triangle.oscillator, sub: sub.oscillator, bendCents: 0,
       sawtoothLevel: sawtooth.level, triangleLevel: triangle.level, subLevel: sub.level,
       stop: fadeTimeConstantSeconds => {
         const end = ctx.currentTime
@@ -97,7 +101,7 @@ export class Pad implements Instrument {
     this.shapeVoice(voice)
     this.voices.set(note, voice)
   }
-  /** Applies Shape, Detune and Sub to one voice: immediately for a new voice, smoothed at `smoothFromTime` for a sounding one. */
+  /** Applies Shape, Detune, Sub and the voice's bend to one voice: immediately for a new voice, smoothed at `smoothFromTime` for a sounding one. */
   private shapeVoice(voice: Voice, smoothFromTime?: number) {
     const set = (parameter: AudioParam, value: number) => {
       if (smoothFromTime === undefined) parameter.value = value
@@ -109,8 +113,15 @@ export class Pad implements Instrument {
     set(voice.sawtoothLevel.gain, sawtoothShare * 2)
     set(voice.triangleLevel.gain, (1 - sawtoothShare) * 2)
     set(voice.subLevel.gain, this.values.sub / 100)
-    set(voice.sawtooth.detune, -detuneCents)
-    set(voice.triangle.detune, detuneCents)
+    set(voice.sawtooth.detune, voice.bendCents - detuneCents)
+    set(voice.triangle.detune, voice.bendCents + detuneCents)
+    set(voice.sub.detune, voice.bendCents)
+  }
+  bendNote(note: number, bendCents: number) {
+    const voice = this.voices.get(note)
+    if (!voice || voice.bendCents === bendCents) return
+    voice.bendCents = bendCents
+    this.shapeVoice(voice, this.ctx.currentTime)
   }
   private stop(note: number, fadeTimeConstantSeconds: number) {
     this.voices.get(note)?.stop(fadeTimeConstantSeconds)

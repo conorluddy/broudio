@@ -31,6 +31,9 @@ body{margin:0;background:var(--ink-900);color:var(--text);font-family:var(--font
 .manual-strip__stack{display:flex;flex-direction:column;align-items:center;gap:5px}
 .manual-strip__latch{display:flex;align-items:center;gap:6px}
 
+/* === BEND === */
+.bend{display:flex;align-items:center;gap:6px}
+
 /* === MIDI === */
 .midi{display:flex;align-items:center;gap:var(--space-2)}
 .midi__status{min-width:9ch}
