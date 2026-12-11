@@ -9,14 +9,25 @@ export interface Instrument {
 export const POLYPHONY = 8
 // Exponential approach reaches ~98% after 4 time constants, so "seconds" is the audible length of the fade.
 const TIME_CONSTANTS_PER_ENVELOPE = 4
+const SMOOTHING_SECONDS = 0.04
+interface Voice {
+  sawtooth: OscillatorNode
+  triangle: OscillatorNode
+  sawtoothLevel: GainNode
+  triangleLevel: GainNode
+  subLevel: GainNode
+  stop(fadeTimeConstantSeconds: number): void
+}
 export class Pad implements Instrument {
   private attackSeconds: number
   private releaseSeconds: number
-  private voices = new Map<number, (fade: number) => void>()
+  private values: Record<Id, number>
+  private voices = new Map<number, Voice>()
   private filter: BiquadFilterNode
   private motion: GainNode
   private wet: GainNode
   constructor(private ctx: BaseAudioContext, destination: AudioNode, initialValues: Record<Id, number>) {
+    this.values = { ...initialValues }
     this.attackSeconds = parameters.attack.scale(initialValues.attack)
     this.releaseSeconds = parameters.release.scale(initialValues.release)
     this.filter = ctx.createBiquadFilter()
@@ -40,6 +51,9 @@ export class Pad implements Instrument {
   }
   setParameter(id: Id, value: number) {
     const now = this.ctx.currentTime
+    this.values[id] = value
+    // Oscillator settings reach sounding voices too, so a latched chord can be shaped by ear.
+    if (id === 'shape' || id === 'detune' || id === 'sub') for (const voice of this.voices.values()) this.shapeVoice(voice, now)
     if (id === 'tone') this.filter.frequency.setTargetAtTime(180 * 40 ** (value/100), now, 0.04)
     if (id === 'movement') this.motion.gain.setTargetAtTime(value * 8, now, 0.04)
     if (id === 'space') this.wet.gain.setTargetAtTime(value/100, now, 0.04)
@@ -54,25 +68,52 @@ export class Pad implements Instrument {
     amp.gain.setValueAtTime(0, now)
     amp.gain.setTargetAtTime(0.048, now, this.attackSeconds / TIME_CONSTANTS_PER_ENVELOPE)
     amp.connect(this.filter)
-    const oscillators = (['sawtooth','triangle'] as const).map((type, i) => {
-      const osc = ctx.createOscillator()
-      osc.type = type
-      osc.frequency.value = 440 * 2 ** ((note-69)/12)
-      osc.detune.value = i ? 6 : -6
-      osc.connect(amp)
-      osc.start()
-      return osc
-    })
-    this.voices.set(note, fade => {
-      const end = ctx.currentTime
-      amp.gain.cancelAndHoldAtTime(end)
-      amp.gain.setTargetAtTime(0, end, fade)
-      oscillators[0].onended = () => amp.disconnect()
-      oscillators.forEach(osc => osc.stop(end + fade*8))
-    })
+    const frequencyHz = 440 * 2 ** ((note-69)/12)
+    const startOscillator = (type: OscillatorType, oscillatorFrequencyHz: number) => {
+      const oscillator = ctx.createOscillator()
+      oscillator.type = type
+      oscillator.frequency.value = oscillatorFrequencyHz
+      const level = ctx.createGain()
+      level.gain.value = 0
+      oscillator.connect(level).connect(amp)
+      oscillator.start()
+      return { oscillator, level }
+    }
+    const sawtooth = startOscillator('sawtooth', frequencyHz)
+    const triangle = startOscillator('triangle', frequencyHz)
+    const sub = startOscillator('sine', frequencyHz / 2)
+    const oscillators = [sawtooth.oscillator, triangle.oscillator, sub.oscillator]
+    const voice: Voice = {
+      sawtooth: sawtooth.oscillator, triangle: triangle.oscillator,
+      sawtoothLevel: sawtooth.level, triangleLevel: triangle.level, subLevel: sub.level,
+      stop: fadeTimeConstantSeconds => {
+        const end = ctx.currentTime
+        amp.gain.cancelAndHoldAtTime(end)
+        amp.gain.setTargetAtTime(0, end, fadeTimeConstantSeconds)
+        oscillators[0].onended = () => amp.disconnect()
+        oscillators.forEach(oscillator => oscillator.stop(end + fadeTimeConstantSeconds*8))
+      }
+    }
+    this.shapeVoice(voice)
+    this.voices.set(note, voice)
   }
-  private stop(note: number, fade: number) {
-    this.voices.get(note)?.(fade)
+  /** Applies Shape, Detune and Sub to one voice: immediately for a new voice, smoothed at `smoothFromTime` for a sounding one. */
+  private shapeVoice(voice: Voice, smoothFromTime?: number) {
+    const set = (parameter: AudioParam, value: number) => {
+      if (smoothFromTime === undefined) parameter.value = value
+      else parameter.setTargetAtTime(value, smoothFromTime, SMOOTHING_SECONDS)
+    }
+    const sawtoothShare = this.values.shape / 100
+    const detuneCents = parameters.detune.scale(this.values.detune)
+    // The two levels always sum to 2, the level of the original equal mix, so Shape changes colour more than loudness.
+    set(voice.sawtoothLevel.gain, sawtoothShare * 2)
+    set(voice.triangleLevel.gain, (1 - sawtoothShare) * 2)
+    set(voice.subLevel.gain, this.values.sub / 100)
+    set(voice.sawtooth.detune, -detuneCents)
+    set(voice.triangle.detune, detuneCents)
+  }
+  private stop(note: number, fadeTimeConstantSeconds: number) {
+    this.voices.get(note)?.stop(fadeTimeConstantSeconds)
     this.voices.delete(note)
   }
   noteOff(note: number) { this.stop(note, this.releaseSeconds / TIME_CONSTANTS_PER_ENVELOPE) }

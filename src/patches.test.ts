@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import { parameters, type Patch } from './model.js'
 import { builtInPatches, createDefaultLibrary, nameCopy, parseLibrary, parsePatch, serialiseLibrary } from './patches.js'
 
-const savedPatch: Patch = { version: 1, engine: 'pad', name: 'Old save', values: { tone: 10, movement: 20, space: 30, attack: 40, release: 50 } }
+const savedPatch: Patch = { version: 1, engine: 'pad', name: 'Old save', values: { shape: 60, detune: 70, sub: 80, tone: 10, movement: 20, space: 30, attack: 40, release: 50 } }
 
 test('an older patch missing a parameter opens with that parameter at its initial position', () => {
   const { release: _release, ...olderValues } = savedPatch.values
