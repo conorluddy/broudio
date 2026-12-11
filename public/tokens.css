@@ -27,12 +27,15 @@
   --value: var(--signal);
   --active: var(--signal);
   --mod: var(--silver);
+  --bend-zone: rgba(34,108,224,.22);
 
   /* Material */
   --mat-recessed: var(--noise-light),linear-gradient(180deg,#010a11,#03141f);
   --mat-panel: var(--noise-light),linear-gradient(180deg,#0c2939,#061d2b);
   --mat-raised: var(--noise-light),linear-gradient(180deg,#14344a,#0a2636);
-  --mat-cap: var(--noise-light),linear-gradient(160deg,#1b3d52,#07202e);
+  --mat-cap: var(--noise-light),linear-gradient(160deg,#3b3e41,#111315);
+  --mat-lever: var(--noise-light),linear-gradient(90deg,#585c60 0%,#2b2e31 35%,#121416 100%);
+  --mat-seat: var(--noise-light),linear-gradient(180deg,#050607,#181a1c);
   --mat-keycap: var(--noise-dark),linear-gradient(180deg,#e9eef0,#f2f6f7 55%,#dfe4e6);
   --mat-keycap-down: var(--noise-dark),linear-gradient(180deg,#bfc2c5,#c2c1c2 70%,#b2b4b7);
   --mat-signal: var(--noise-light),linear-gradient(180deg,#2a73e6,#1f65d4);
@@ -82,8 +85,8 @@
 
   /* Size */
   --target-min: 44px;
-  --knob: 96px;
-  --selector: 92px;
+  --knob: 64px;
+  --selector: 60px;
   --push: 56px;
   --switch-w: 76px;
   --switch-h: 44px;

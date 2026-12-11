@@ -18,18 +18,18 @@
 bro-knob{position:relative;display:block;flex:none;width:var(--knob);height:var(--knob);border-radius:var(--radius-round);touch-action:none;cursor:ns-resize;--turn:0deg;--mod-from:0deg;--mod-span:0deg}
 .knob__mod,.knob__ring,.knob__cap{position:absolute;border-radius:var(--radius-round)}
 .knob__mod{inset:0;background:conic-gradient(from calc(225deg + var(--mod-from)),var(--mod) 0 var(--mod-span),transparent var(--mod-span));mask:radial-gradient(farthest-side,transparent calc(100% - 2px),#000 calc(100% - 2px))}
-.knob__ring{inset:6px;background:conic-gradient(from 225deg,var(--value) 0 var(--turn),rgba(242,246,247,.12) var(--turn) 270deg,transparent 270deg);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
-.knob__cap{inset:17px;background-image:var(--mat-cap);box-shadow:0 8px 16px rgba(0,0,0,.5),inset 0 1px 0 rgba(242,246,247,.16);transform:rotate(calc(var(--turn) - 135deg))}
-.knob__cap::after{content:'';position:absolute;top:6px;left:50%;margin-left:-1px;width:2px;height:13px;background:var(--ice)}
+.knob__ring{inset:4px;background:conic-gradient(from 225deg,var(--value) 0 var(--turn),rgba(242,246,247,.12) var(--turn) 270deg,transparent 270deg);mask:radial-gradient(farthest-side,transparent calc(100% - 3px),#000 calc(100% - 3px))}
+.knob__cap{inset:11px;background-image:var(--mat-cap);box-shadow:0 5px 10px rgba(0,0,0,.5),inset 0 1px 0 rgba(242,246,247,.16);transform:rotate(calc(var(--turn) - 135deg))}
+.knob__cap::after{content:'';position:absolute;top:4px;left:50%;margin-left:-1px;width:2px;height:9px;background:var(--ice)}
 
 /* === SELECTOR === driven by --turn and --ticks */
 bro-selector{position:relative;display:block;flex:none;width:var(--selector);height:var(--selector);border-radius:var(--radius-round);touch-action:none;cursor:ew-resize;--turn:0deg;--ticks:none}
 .selector__ticks,.selector__seat,.selector__hub{position:absolute;border-radius:var(--radius-round)}
-.selector__ticks{inset:0;background:var(--ticks);mask:radial-gradient(farthest-side,transparent calc(100% - 6px),#000 calc(100% - 6px))}
-.selector__seat{inset:16px;background-image:var(--noise-light),linear-gradient(180deg,#010a11,#07202e);box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 1px 0 rgba(242,246,247,.08)}
-.selector__hub{inset:22px;background-image:var(--mat-cap);box-shadow:var(--drop-cap)}
-.selector__lever{position:absolute;left:50%;top:6px;width:18px;height:60px;margin-left:-9px;border-radius:9px 9px 6px 6px;transform-origin:50% 40px;transform:rotate(var(--turn));transition:transform var(--dur-detent) var(--ease-detent);background-image:var(--noise-light),linear-gradient(90deg,#27506a 0%,#12344a 35%,#07202e 100%);box-shadow:0 8px 14px rgba(0,0,0,.6),inset 0 1px 0 rgba(242,246,247,.22)}
-.selector__lever::after{content:'';position:absolute;top:6px;left:50%;margin-left:-1.5px;width:3px;height:16px;border-radius:2px;background:var(--signal);box-shadow:0 0 6px rgba(34,108,224,.7)}
+.selector__ticks{inset:0;background:var(--ticks);mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 4px))}
+.selector__seat{inset:10px;background-image:var(--mat-seat);box-shadow:inset 0 2px 5px rgba(0,0,0,.7),0 1px 0 rgba(242,246,247,.08)}
+.selector__hub{inset:14px;background-image:var(--mat-cap);box-shadow:var(--drop-cap)}
+.selector__lever{position:absolute;left:50%;top:4px;width:12px;height:40px;margin-left:-6px;border-radius:6px 6px 4px 4px;transform-origin:50% 26px;transform:rotate(var(--turn));transition:transform var(--dur-detent) var(--ease-detent);background-image:var(--mat-lever);box-shadow:0 5px 9px rgba(0,0,0,.6),inset 0 1px 0 rgba(242,246,247,.22)}
+.selector__lever::after{content:'';position:absolute;top:4px;left:50%;margin-left:-1px;width:2px;height:10px;border-radius:2px;background:var(--signal);box-shadow:0 0 6px rgba(34,108,224,.7)}
 
 /* === SWITCH === <button class="switch" aria-pressed> */
 .switch{display:block;flex:none;width:var(--switch-w);height:var(--switch-h);padding:4px;border:0;border-radius:var(--radius-control);background:linear-gradient(180deg,#010a11,#03141f);box-shadow:inset 0 2px 5px rgba(0,0,0,.8),0 1px 0 rgba(242,246,247,.08);cursor:pointer}
@@ -53,3 +53,6 @@ bro-keybed{position:relative;display:flex;gap:3px;height:var(--key-h-2);touch-ac
 .key--black{position:absolute;top:0;width:4%;height:60%;padding-bottom:9px;transform:translateX(-50%);border-radius:0 0 5px 5px;background-image:var(--noise-light),linear-gradient(180deg,#031926,#0a2636);box-shadow:0 6px 10px rgba(0,0,0,.5),inset 0 -5px 0 rgba(242,246,247,.07);color:var(--text-muted);font-weight:400}
 .key--black.is-down{background-image:var(--noise-light),linear-gradient(180deg,#020f18,#06202e);box-shadow:0 2px 4px rgba(0,0,0,.5)}
 .key--black .key__tick{width:10px}
+/* Bend zones: the outer 15% of each key, shown only while bend is enabled. Keep in step with BEND_ZONE_FRACTION in keybed.ts. */
+bro-keybed[data-bend] .key::before{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(90deg,var(--bend-zone) 0 15%,transparent 15% 85%,var(--bend-zone) 85%)}
+bro-keybed[data-bend] .key--white{position:relative}

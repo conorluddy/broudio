@@ -10,16 +10,31 @@ export interface KeybedState {
   hints: readonly string[]
   activeNotes: ReadonlySet<number>
 }
+export interface NoteBend {
+  source: string
+  bendCents: number
+}
 declare global {
   interface HTMLElementEventMap {
     notepress: CustomEvent<NoteGesture>
     notelift: CustomEvent<NoteGesture>
+    notebend: CustomEvent<NoteBend>
   }
 }
 
 const KEY_COUNT = 25
 const WHITE_KEY_COUNT = 15
 const BLACK_PITCH_CLASSES = [1, 3, 6, 8, 10]
+/** The outer 15% on each side of a key is its bend zone; the middle 70% plays in tune. */
+export const BEND_ZONE_FRACTION = 0.15
+const MAX_BEND_CENTS = 200
+
+interface PointerPress {
+  note: number | null
+  /** Where the pressed key sits, so a sideways drag can be measured against it. */
+  keyCentreX: number
+  keyWidth: number
+}
 
 interface KeyParts {
   key: HTMLElement
@@ -32,11 +47,16 @@ interface KeyParts {
 /**
  * <bro-keybed> — two octaves of keys. Touch, slide and multi-touch emit
  * `notepress` / `notelift`; the owner decides what sounds and passes it back via `update`.
+ * With `isBendEnabled`, a finger stays on the key it pressed and sideways movement into the
+ * key's edge zones, or beyond the key, emits `notebend` instead of sliding to the next key.
  */
 export class Keybed extends HTMLElement {
   private keys: KeyParts[] = []
   private state: KeybedState = { baseNote: 48, hints: [], activeNotes: new Set() }
-  private pointerNotes = new Map<number, number | null>()
+  private pointerPresses = new Map<number, PointerPress>()
+
+  get isBendEnabled() { return this.hasAttribute('data-bend') }
+  set isBendEnabled(isEnabled: boolean) { this.toggleAttribute('data-bend', isEnabled) }
 
   update(state: KeybedState) {
     this.state = state
@@ -82,10 +102,9 @@ export class Keybed extends HTMLElement {
     }
   }
 
-  private noteAtPoint(clientX: number, clientY: number): number | null {
+  private keyAtPoint(clientX: number, clientY: number): HTMLElement | null {
     const key = document.elementFromPoint(clientX, clientY)?.closest<HTMLElement>('[data-offset]')
-    if (!key || !this.contains(key)) return null
-    return this.state.baseNote + Number(key.dataset.offset)
+    return key && this.contains(key) ? key : null
   }
 
   private emit(type: 'notepress' | 'notelift', pointerId: number, note: number) {
@@ -96,24 +115,41 @@ export class Keybed extends HTMLElement {
     if (event.button > 0) return
     event.preventDefault()
     this.setPointerCapture(event.pointerId)
-    this.pointerNotes.set(event.pointerId, null)
+    this.pointerPresses.set(event.pointerId, { note: null, keyCentreX: 0, keyWidth: 0 })
     this.trackPointer(event)
   }
 
   private trackPointer = (event: PointerEvent) => {
-    const previousNote = this.pointerNotes.get(event.pointerId)
-    if (previousNote === undefined) return
-    const nextNote = this.noteAtPoint(event.clientX, event.clientY)
-    if (nextNote === previousNote) return
-    this.pointerNotes.set(event.pointerId, nextNote)
-    if (previousNote !== null) this.emit('notelift', event.pointerId, previousNote)
-    if (nextNote !== null) this.emit('notepress', event.pointerId, nextNote)
+    const press = this.pointerPresses.get(event.pointerId)
+    if (!press) return
+    if (this.isBendEnabled && press.note !== null) return this.bend(event, press)
+    const key = this.keyAtPoint(event.clientX, event.clientY)
+    const nextNote = key ? this.state.baseNote + Number(key.dataset.offset) : null
+    if (nextNote === press.note) return
+    if (press.note !== null) this.emit('notelift', event.pointerId, press.note)
+    press.note = nextNote
+    if (!key || nextNote === null) return
+    const keyBounds = key.getBoundingClientRect()
+    press.keyCentreX = keyBounds.left + keyBounds.width / 2
+    press.keyWidth = keyBounds.width
+    this.emit('notepress', event.pointerId, nextNote)
+    // A press that lands in an edge zone starts already bent.
+    if (this.isBendEnabled) this.bend(event, press)
+  }
+
+  private bend(event: PointerEvent, press: PointerPress) {
+    const distanceFromCentre = event.clientX - press.keyCentreX
+    const inTuneHalfWidth = press.keyWidth * (0.5 - BEND_ZONE_FRACTION)
+    const distanceIntoZone = Math.sign(distanceFromCentre) * Math.max(0, Math.abs(distanceFromCentre) - inTuneHalfWidth)
+    // The full bend is reached one key-width past the in-tune area, so there is room for fine control beyond the key's edge.
+    const bendCents = Math.max(-MAX_BEND_CENTS, Math.min(MAX_BEND_CENTS, (distanceIntoZone / press.keyWidth) * MAX_BEND_CENTS))
+    this.dispatchEvent(new CustomEvent<NoteBend>('notebend', { detail: { source: `pointer${event.pointerId}`, bendCents } }))
   }
 
   private endPointer = (event: PointerEvent) => {
-    const note = this.pointerNotes.get(event.pointerId)
-    this.pointerNotes.delete(event.pointerId)
-    if (note !== undefined && note !== null) this.emit('notelift', event.pointerId, note)
+    const press = this.pointerPresses.get(event.pointerId)
+    this.pointerPresses.delete(event.pointerId)
+    if (press && press.note !== null) this.emit('notelift', event.pointerId, press.note)
   }
 }
 customElements.define('bro-keybed', Keybed)

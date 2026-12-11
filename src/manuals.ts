@@ -45,11 +45,19 @@ export class Manuals {
     this.onChange()
   }
 
+  /** Bends the note this source is holding; the bend ends when the source lifts. */
+  bend(source: string, bendCents: number) {
+    const heldNote = this.held.get(source)
+    if (heldNote) this.instrument?.bendNote(heldNote.note, bendCents)
+  }
+
   lift(source: string) {
     const heldNote = this.held.get(source)
     if (!heldNote) return
     this.held.delete(source)
     const { manualIndex, note } = heldNote
+    // A latched note keeps sounding after the finger lifts, so it must come back to pitch.
+    this.instrument?.bendNote(note, 0)
     if (!this.states[manualIndex].isLatched && !this.isHeld(manualIndex, note)) this.removeNote(manualIndex, note)
     this.onChange()
   }

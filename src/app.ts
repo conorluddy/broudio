@@ -176,6 +176,22 @@ window.addEventListener('keydown', event => {
 window.addEventListener('keyup', event => { if (!isTypingInField(event)) manuals.lift(event.code) })
 window.addEventListener('blur', () => manuals.releaseAll())
 
+// === BEND ===
+
+const bendControl = document.createElement('div')
+bendControl.className = 'bend'
+bendControl.innerHTML = `<span class="led"></span><span>Bend</span>
+  <button class="switch" aria-pressed="false" aria-label="Pitch bend on key edges"></button>`
+document.querySelector('#utilities')!.append(bendControl)
+const bendLed = bendControl.querySelector<HTMLElement>('.led')!
+const bendSwitch = bendControl.querySelector<HTMLButtonElement>('.switch')!
+bendSwitch.addEventListener('click', () => {
+  const isBendEnabled = bendSwitch.getAttribute('aria-pressed') !== 'true'
+  bendSwitch.setAttribute('aria-pressed', String(isBendEnabled))
+  bendLed.dataset.state = isBendEnabled ? 'active' : 'off'
+  for (const view of manualViews) view.keybed.isBendEnabled = isBendEnabled
+})
+
 // === MIDI ===
 
 const midiSwitch = document.createElement('button')

@@ -37,3 +37,10 @@ test('seconds readout uses two decimals under 1 s, one under 10 s, none above', 
   assert.equal(formatSeconds(4.23), '4.2 s')
   assert.equal(formatSeconds(12), '12 s')
 })
+
+test('default shape, detune and sub keep the original voice', () => {
+  assert.equal(parameters.shape.initial, 50)
+  closeTo(parameters.detune.scale(parameters.detune.initial), 6)
+  assert.equal(parameters.detune.format(parameters.detune.initial), '6 ct')
+  assert.equal(parameters.sub.initial, 0)
+})

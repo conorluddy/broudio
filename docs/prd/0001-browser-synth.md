@@ -27,8 +27,8 @@ First-release scope ends at one instrument and stereo output. Additional synthes
 
 | Area | Scope |
 | --- | --- |
-| Voice | Eight-note polyphony as an initial target, two oscillators per voice, resonant low-pass filter, amp envelope, slow modulation and shared reverb. Tune the voice before adding another synthesis engine. |
-| Play | On-screen and typing keyboards, chord latch, and a clear way to release all notes. MIDI input follows the first audio prototype and is useful for performance testing. |
+| Voice | Eight-note polyphony as an initial target, two oscillators and a sub oscillator per voice, resonant low-pass filter, amp envelope, slow modulation and shared reverb. Tune the voice before adding another synthesis engine. |
+| Play | On-screen and typing keyboards, chord latch, optional per-note pitch bend from the edges of the on-screen keys, and a clear way to release all notes. MIDI input follows the first audio prototype and is useful for performance testing. |
 | Shape | A few well-differentiated starting patches and immediate controls for tone, movement and space. Let users adjust the underlying parameters as the instrument takes shape. |
 | Recall | Save and reopen a patch locally. Use stable parameter IDs and a versioned patch format from the first saved preset. |
 | Capture | Record a live pass, including note changes and knob movements, and download a stereo WAV. Fixed-length, repeatable offline rendering is a separate follow-on workflow. |

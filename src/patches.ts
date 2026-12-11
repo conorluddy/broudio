@@ -15,10 +15,10 @@ export interface PatchLibrary {
 // === PUBLIC API ===
 
 export const builtInPatches: readonly Patch[] = [
-  createPatch('Slow bloom', { tone: 42, movement: 55, space: 38, attack: 58.5, release: 45.5 }),
-  createPatch('Glass pluck', { tone: 82, movement: 12, space: 30, attack: 0, release: 30 }),
-  createPatch('Deep drone', { tone: 12, movement: 25, space: 55, attack: 85, release: 85 }),
-  createPatch('Wide wash', { tone: 60, movement: 90, space: 100, attack: 75, release: 100 })
+  createPatch('Slow bloom', { shape: 50, detune: 24, sub: 0, tone: 42, movement: 55, space: 38, attack: 58.5, release: 45.5 }),
+  createPatch('Glass pluck', { shape: 15, detune: 8, sub: 0, tone: 82, movement: 12, space: 30, attack: 0, release: 30 }),
+  createPatch('Deep drone', { shape: 70, detune: 40, sub: 80, tone: 12, movement: 25, space: 55, attack: 85, release: 85 }),
+  createPatch('Wide wash', { shape: 85, detune: 72, sub: 25, tone: 60, movement: 90, space: 100, attack: 75, release: 100 })
 ]
 
 export function createDefaultLibrary(): PatchLibrary {
