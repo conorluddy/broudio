@@ -33,3 +33,7 @@ body{margin:0;background:var(--ink-900);color:var(--text);font-family:var(--font
 /* === MIDI === */
 .midi{display:flex;align-items:center;gap:var(--space-2)}
 .midi__status{min-width:9ch}
+
+/* === CAPTURE === */
+.capture{display:flex;align-items:center;gap:6px}
+.capture__elapsed{min-width:3.5ch;font-variant-numeric:tabular-nums;text-align:right}
