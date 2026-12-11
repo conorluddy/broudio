@@ -24,17 +24,6 @@ export interface Patch {
   name: string
   values: Record<Id, number>
 }
-export const patch: Patch = {
-  version: 1, engine: 'pad', name: 'Slow bloom',
-  values: {
-    tone: parameters.tone.initial,
-    movement: parameters.movement.initial,
-    space: parameters.space.initial,
-    attack: parameters.attack.initial,
-    release: parameters.release.initial
-  }
-}
-
 export function formatPercent(position: number): string { return `${Math.round(position)}%` }
 
 export function formatSeconds(seconds: number): string {

@@ -4,6 +4,8 @@ import { Knob } from './knob.js'
 export interface ParameterControl {
   element: HTMLElement
   knob: Knob
+  /** Moves the knob and readout without firing `onInput`. */
+  setValue(value: number): void
 }
 
 /** Knob + Label + Readout; range, default and unit come from the definition. */
@@ -31,5 +33,9 @@ export function createParameterControl(definition: ParameterDefinition, value: n
   const element = document.createElement('div')
   element.className = 'parameter-control'
   element.append(knob, label, readout)
-  return { element, knob }
+  function setValue(value: number) {
+    knob.value = value
+    readout.textContent = knob.valueText
+  }
+  return { element, knob, setValue }
 }
