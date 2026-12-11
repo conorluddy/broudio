@@ -1,3 +1,4 @@
+import { createDrumControls } from './ui/drum-controls.js'
 import { parameters, type Id } from './model.js'
 import { Pad, POLYPHONY, type Instrument } from './engine.js'
 import { Manuals } from './manuals.js'
@@ -29,15 +30,19 @@ let audioContext: AudioContext | undefined
 let output: Output | undefined
 let instrument: Instrument | undefined
 let volumePercent = readStoredVolumePercent()
-function ensureInstrument(): Instrument {
+function ensureAudio() {
   audioContext ??= new AudioContext()
   output ??= createOutput(audioContext, volumePercent)
-  instrument ??= new Pad(audioContext, output.input, library.currentValues)
   if (audioContext.state !== 'running') void audioContext.resume().catch(reportAudioError)
-  return instrument
+  return { context: audioContext, destination: output.input }
+}
+function ensureInstrument(): Instrument {
+  const { context, destination } = ensureAudio()
+  return instrument ??= new Pad(context, destination, library.currentValues)
 }
 function reportAudioError(error: unknown) {
   console.error(JSON.stringify({ event: 'audio_unavailable', message: String(error) }))
+  drumControls.stop()
   manuals.releaseAll()
   statusOutput.textContent = 'Audio unavailable. Try playing again.'
 }
@@ -163,20 +168,28 @@ const manualViews = MANUAL_LABELS.map((label, manualIndex) => createManualView({
 document.querySelector('#manuals')!.append(...manualViews.map(view => view.element).reverse())
 draw()
 
+const drumControls = createDrumControls(ensureAudio, wakeScope, reportAudioError)
+
 // === TYPING ===
 
-// Typing into an editable field (the patch name) must not play notes or release them.
-const isTypingInField = (event: KeyboardEvent) => event.target instanceof HTMLElement && event.target.isContentEditable
+// Leave text editing and native form controls in charge of their keys.
+const isTypingInField = (event: KeyboardEvent) => event.target instanceof HTMLElement && (event.target.isContentEditable || event.target.matches('input, textarea, select'))
+const isDrumButton = (event: KeyboardEvent) => event.target instanceof Element && !!event.target.closest('.beat-header button, .drum-pad')
 window.addEventListener('keydown', event => {
-  if (isTypingInField(event)) return
-  if (event.key === 'Escape') return manuals.releaseAll()
+  if (isTypingInField(event) || event.metaKey || event.ctrlKey || event.altKey) return
+  if (isDrumButton(event) && (event.code === 'Space' || event.code === 'Enter')) {
+    if (event.repeat) event.preventDefault()
+    return
+  }
+  if (event.key === 'Escape') { drumControls.stop(); manuals.releaseAll(); return }
   if (event.code === 'Space') {
     // Stops the page scrolling; the keyup guard below stops a focused switch or button from being clicked.
     event.preventDefault()
     if (!event.repeat) manuals.togglePinsForHeldNotes()
     return
   }
-  if (event.repeat || event.metaKey || event.ctrlKey || event.altKey) return
+  if (event.repeat) return
+  if (drumControls.handleShortcut(event.code)) { event.preventDefault(); return }
   const typedIndex = TYPING_CODES.indexOf(event.code)
   if (typedIndex < 0) return
   const manualIndex = typedIndex < LOWER_TYPED_KEY_COUNT ? 0 : 1
@@ -184,8 +197,7 @@ window.addEventListener('keydown', event => {
   press(event.code, manualIndex, manuals.baseNote(manualIndex) + semitone, event.shiftKey)
 })
 window.addEventListener('keyup', event => {
-  if (isTypingInField(event)) return
-  if (event.code === 'Space') event.preventDefault()
+  if (event.code === 'Space' && !isTypingInField(event) && !isDrumButton(event)) event.preventDefault()
   manuals.lift(event.code)
 })
 window.addEventListener('blur', () => manuals.releaseAll())
@@ -280,7 +292,7 @@ function drawCapture() {
 }
 
 async function startCapture() {
-  ensureInstrument()
+  ensureAudio()
   capture ??= createCapture(audioContext!, output!.postLimiter, () => currentPatch().name, drawCapture)
   try {
     await capture.start()

@@ -14,6 +14,11 @@
 <body>
 <main class="stage">
   <section class="device instrument" aria-label="Broudio pad instrument">
+    <header class="beat-header">
+      <label class="label">Drum kit <select id="drum-genre"></select></label>
+      <label class="label">BPM <input id="tempo" type="number" min="40" max="240" step="1"></label>
+      <button id="beat-play" aria-pressed="false">Play beat</button>
+    </header>
     <div class="instrument__top">
       <div class="well display">
         <canvas id="scope" class="display__scope" aria-hidden="true"></canvas>
@@ -25,6 +30,7 @@
     </div>
     <div id="utilities" class="instrument__utilities label"></div>
     <div id="manuals" class="instrument__manuals"></div>
+    <section class="drums well" aria-label="Drum pads"><div id="drum-pads"></div></section>
     <footer class="instrument__legend label"><span>Touch, slide or type — Z–/ lower · Q–] upper · Shift pins a note · Space pins held notes · Esc releases all</span><span>8 voice · 3 osc · LP filter · reverb · limiter</span></footer>
   </section>
 </main>

@@ -4,3 +4,4 @@
 | ID | Title | Status | Date |
 | --- | --- | --- | --- |
 | [PRD-0001](0001-browser-synth.md) | Browser Synth | draft | 2026-12-10 |
+| [PRD-0002](0002-live-drum-pads-and-preset-beats.md) | Live drum pads and preset beats | draft | 2026-12-11 |
