@@ -6,6 +6,7 @@ import { createCapture, type Capture } from './capture.js'
 import { createOutput, readStoredVolumePercent, storeVolumePercent, volumeDefinition, type Output } from './output.js'
 import type { Knob } from './ui/knob.js'
 import { createManualView, formatManualRange } from './ui/manual-view.js'
+import { createScope, type Scope } from './ui/scope.js'
 import { createParameterControl } from './ui/parameter-control.js'
 
 const MANUAL_LABELS = ['Lower', 'Upper']
@@ -53,6 +54,7 @@ document.querySelector('#patch-name')!.textContent = patch.name
 function draw() {
   for (const view of manualViews) view.draw()
   const voiceCount = manuals.voiceCount
+  if (voiceCount) wakeScope()
   statusOutput.textContent = voiceCount ? `${voiceCount} / ${POLYPHONY} voices` : 'Ready'
   voiceLeds.forEach((led, index) => { led.dataset.state = index < voiceCount ? 'voice' : 'off' })
   rangeLabel.textContent = manuals.states.map(manual => formatManualRange(manual.octave)).reverse().join(' / ')
@@ -195,3 +197,17 @@ captureSwitch.addEventListener('click', () => {
   if (capture?.state.phase === 'recording') return capture.stop()
   void startCapture()
 })
+
+// === SCOPE ===
+
+const scopeCanvas = document.querySelector<HTMLCanvasElement>('#scope')!
+let scope: Scope | undefined
+function wakeScope() {
+  if (!audioContext || !output) return
+  if (!scope) {
+    const analyser = audioContext.createAnalyser()
+    output.postLimiter.connect(analyser)
+    scope = createScope(scopeCanvas, analyser)
+  }
+  scope.wake()
+}
