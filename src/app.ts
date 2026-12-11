@@ -1,6 +1,7 @@
 import { parameters, patch, type Id } from './model.js'
 import { Pad, POLYPHONY, type Instrument } from './engine.js'
 import { Manuals } from './manuals.js'
+import { startMidi, type MidiConnection } from './midi.js'
 import { createOutput, readStoredVolumePercent, storeVolumePercent, volumeDefinition, type Output } from './output.js'
 import type { Knob } from './ui/knob.js'
 import { createManualView, formatManualRange } from './ui/manual-view.js'
@@ -101,3 +102,53 @@ window.addEventListener('keydown', event => {
 })
 window.addEventListener('keyup', event => manuals.lift(event.code))
 window.addEventListener('blur', () => manuals.releaseAll())
+
+// === MIDI ===
+
+const midiSwitch = document.createElement('button')
+midiSwitch.className = 'switch'
+midiSwitch.setAttribute('aria-pressed', 'false')
+midiSwitch.setAttribute('aria-label', 'MIDI input')
+const midiLed = document.createElement('span')
+midiLed.className = 'led'
+midiLed.dataset.state = 'off'
+const midiLabel = document.createElement('span')
+midiLabel.className = 'label'
+midiLabel.textContent = 'MIDI'
+const midiStatus = document.createElement('span')
+midiStatus.className = 'midi__status'
+midiStatus.textContent = 'Off'
+const midiControl = document.createElement('div')
+midiControl.className = 'midi'
+midiControl.append(midiLed, midiLabel, midiSwitch, midiStatus)
+document.querySelector('#utilities')!.append(midiControl)
+
+let midiConnection: MidiConnection | undefined
+let isMidiStarting = false
+
+function showMidi(isOn: boolean, text: string) {
+  midiSwitch.setAttribute('aria-pressed', String(isOn))
+  midiLed.dataset.state = isOn ? 'active' : 'off'
+  midiStatus.textContent = text
+}
+function stopMidi() {
+  midiConnection?.stop()
+  midiConnection = undefined
+  showMidi(false, 'Off')
+}
+async function startMidiInput() {
+  isMidiStarting = true
+  const result = await startMidi({
+    onNoteOn: (source, note) => press(source, note < manuals.baseNote(1) ? 0 : 1, note),
+    onNoteOff: source => manuals.lift(source),
+    onDeviceNamesChanged: deviceNames => showMidi(true, deviceNames.join(', ') || 'No MIDI device')
+  })
+  isMidiStarting = false
+  if (result.ok) midiConnection = result.connection
+  else showMidi(false, 'MIDI unavailable')
+}
+midiSwitch.addEventListener('click', () => {
+  if (isMidiStarting) return
+  if (midiConnection) stopMidi()
+  else void startMidiInput()
+})
