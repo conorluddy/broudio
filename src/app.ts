@@ -12,9 +12,13 @@ import { builtInPatches, createDefaultLibrary, haveSameValues, listPatches, name
 
 const MANUAL_LABELS = ['Lower', 'Upper']
 const START_OCTAVES = [2, 4]
-// Z–M plays the lower manual's first octave; Q–I plays the upper manual's first octave plus its top C.
-const TYPING_CODES = ['KeyZ','KeyS','KeyX','KeyD','KeyC','KeyV','KeyG','KeyB','KeyH','KeyN','KeyJ','KeyM','KeyQ','Digit2','KeyW','Digit3','KeyE','KeyR','Digit5','KeyT','Digit6','KeyY','Digit7','KeyU','KeyI']
-const LOWER_TYPED_KEY_COUNT = 12
+// Both rows follow the piano pattern: letters are white keys, the row above holds the black keys.
+// Z–/ plays the lower manual from its lowest C up to E; Q–] plays the upper manual from C up to G.
+const LOWER_TYPING_CODES = ['KeyZ','KeyS','KeyX','KeyD','KeyC','KeyV','KeyG','KeyB','KeyH','KeyN','KeyJ','KeyM','Comma','KeyL','Period','Semicolon','Slash']
+const UPPER_TYPING_CODES = ['KeyQ','Digit2','KeyW','Digit3','KeyE','KeyR','Digit5','KeyT','Digit6','KeyY','Digit7','KeyU','KeyI','Digit9','KeyO','Digit0','KeyP','BracketLeft','Equal','BracketRight']
+const TYPING_CODES = [...LOWER_TYPING_CODES, ...UPPER_TYPING_CODES]
+const LOWER_TYPED_KEY_COUNT = LOWER_TYPING_CODES.length
+const PUNCTUATION_HINTS: Record<string, string> = { Comma: ',', Period: '.', Slash: '/', Semicolon: ';', BracketLeft: '[', BracketRight: ']', Equal: '=' }
 // Full Movement sweeps Tone across 60° of the knob's 270° travel.
 const TONE_MODULATION_MAX_SPAN = 60 / 270
 const PATCHES_STORAGE_KEY = 'broudio.patches'
@@ -150,7 +154,7 @@ function storeLibrary() { localStorage.setItem(PATCHES_STORAGE_KEY, serialiseLib
 // === MANUALS ===
 
 const manuals = new Manuals(START_OCTAVES, ensureInstrument, draw)
-const typingHints = TYPING_CODES.map(code => code.replace(/^Key|^Digit/, ''))
+const typingHints = TYPING_CODES.map(code => PUNCTUATION_HINTS[code] ?? code.replace(/^Key|^Digit/, ''))
 const manualViews = MANUAL_LABELS.map((label, manualIndex) => createManualView({
   label, manualIndex, manuals, press,
   hints: manualIndex === 0 ? typingHints.slice(0, LOWER_TYPED_KEY_COUNT) : typingHints.slice(LOWER_TYPED_KEY_COUNT)
